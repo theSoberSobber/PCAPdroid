@@ -128,6 +128,7 @@ public class PrefsSchema {
 
         // SOCKS5
         bool(Prefs.PREF_SOCKS5_ENABLED_KEY);
+        bool(Prefs.PREF_PPV2_ENABLED_KEY);
         string(Prefs.PREF_SOCKS5_PROXY_IP_KEY, Utils::validateHost).sensitive();
         string(Prefs.PREF_SOCKS5_PROXY_PORT_KEY, Utils::validatePort);
         bool(Prefs.PREF_SOCKS5_AUTH_ENABLED_KEY);
