@@ -38,6 +38,7 @@ public class CaptureSettings implements Serializable {
     public int collector_port;
     public int http_server_port;
     public boolean socks5_enabled;
+    public boolean ppv2_enabled;
     public boolean tls_decryption;
     public String socks5_proxy_address;
     public int socks5_proxy_port;
@@ -68,6 +69,7 @@ public class CaptureSettings implements Serializable {
         collector_port = Prefs.getCollectorPort(prefs);
         http_server_port = Prefs.getHttpServerPort(prefs);
         socks5_enabled = Prefs.getSocks5Enabled(prefs);
+        ppv2_enabled = Prefs.getPpv2Enabled(prefs);
         socks5_proxy_address = Prefs.getSocks5ProxyHost(prefs);
         socks5_proxy_port = Prefs.getSocks5ProxyPort(prefs);
         socks5_username = Prefs.isSocks5AuthEnabled(prefs) ? Prefs.getSocks5Username(prefs) : "";
@@ -93,6 +95,7 @@ public class CaptureSettings implements Serializable {
         collector_port = getInt(intent, Prefs.PREF_COLLECTOR_PORT_KEY, 1234);
         http_server_port = getInt(intent, Prefs.PREF_HTTP_SERVER_PORT, 8080);
         socks5_enabled = getBool(intent, Prefs.PREF_SOCKS5_ENABLED_KEY, false);
+        ppv2_enabled = getBool(intent, Prefs.PREF_PPV2_ENABLED_KEY, false);
         socks5_proxy_address = getString(intent, Prefs.PREF_SOCKS5_PROXY_HOST_KEY,
                 getString(intent, Prefs.PREF_SOCKS5_PROXY_IP_KEY, "0.0.0.0"));
         socks5_proxy_port = getInt(intent, Prefs.PREF_SOCKS5_PROXY_PORT_KEY, 8080);

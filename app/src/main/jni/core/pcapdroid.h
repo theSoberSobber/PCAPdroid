@@ -291,6 +291,12 @@ typedef struct pcapdroid {
     } socks5;
 
     struct {
+        // Send every flow to the PPv2 router instead of the real destination.
+        // Shares the SOCKS5 proxy address/port settings.
+        bool enabled;
+    } ppv2;
+
+    struct {
         bool enabled;
         blacklist_t *bl; // blacklist
         blacklist_t *whitelist;

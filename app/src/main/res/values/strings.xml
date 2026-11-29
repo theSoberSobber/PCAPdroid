@@ -648,4 +648,6 @@
     <string name="select_folder">Select folder</string>
     <string name="skip_action">Skip</string>
     <string name="always_on_vpn_stop_notice">Always-on VPN is enabled for PCAPdroid, so you need to stop the capture from the Android settings.\n\nDo you want to open the VPN settings now?</string>
+    <string name="ppv2_sender">Send PROXY protocol v2 header</string>
+    <string name="ppv2_sender_summary">Send each flow to the proxy host above with a PROXY protocol v2 preamble carrying the sending app UID and label, instead of speaking SOCKS5. QUIC (UDP 443) is dropped so apps fall back to TLS.</string>
 </resources>

@@ -46,6 +46,68 @@ static int resolve_uid(pcapdroid_t *pd, const zdtun_5tuple_t *conn_info) {
     return(uid);
 }
 
+// PPv2 TLVs carrying the app attribution, see the PROXY protocol spec
+#define PPV2_TLV_APP_UID    0xE0
+#define PPV2_TLV_APP_LABEL  0xE1
+
+static int fill_ppv2_meta(zdtun_t *zdt, zdtun_conn_t *conn, char *buf, int buflen) {
+    pcapdroid_t *pd = (pcapdroid_t*) zdtun_userdata(zdt);
+    pd_conn_t *data = zdtun_conn_get_userdata(conn);
+    char appname[64];
+    int off = 0;
+    int uid = data ? data->uid : UID_UNKNOWN;
+    uint32_t u = (uint32_t) uid;
+    int label_len;
+
+    appname[0] = '\0';
+    if(uid >= 0)
+        get_appname_by_uid(pd, uid, appname, sizeof(appname));
+
+    // TLV 0xE0: the sending app UID, big endian
+    if(buflen - off >= 6) {
+        buf[off++] = PPV2_TLV_APP_UID;
+        buf[off++] = 4;
+        buf[off++] = (u >> 24) & 0xFF;
+        buf[off++] = (u >> 16) & 0xFF;
+        buf[off++] = (u >> 8) & 0xFF;
+        buf[off++] = u & 0xFF;
+    }
+
+    // TLV 0xE1: the sending app label
+    label_len = strlen(appname);
+    if(label_len > 64)
+        label_len = 64;
+
+    if((label_len > 0) && (buflen - off >= label_len + 2)) {
+        buf[off++] = PPV2_TLV_APP_LABEL;
+        buf[off++] = (uint8_t) label_len;
+        memcpy(buf + off, appname, label_len);
+        off += label_len;
+    }
+
+    return off;
+}
+
+/* ******************************************************* */
+
+// In PPv2 mode every TCP flow (for TLS interception) and every UDP flow (for
+// DNS attribution) goes to the router. QUIC is dropped instead: sending it
+// would let browsers bypass the TLS interception.
+static bool should_ppv2(pcapdroid_t *pd, const zdtun_5tuple_t *tuple) {
+    if(!pd->ppv2.enabled)
+        return false;
+
+    if(tuple->ipproto == IPPROTO_TCP)
+        return true;
+
+    if(tuple->ipproto == IPPROTO_UDP)
+        return ntohs(tuple->dst_port) != 443;
+
+    return false;
+}
+
+/* ******************************************************* */
+
 static void protectSocketCallback(zdtun_t *zdt, socket_t sock) {
 #if ANDROID
     pcapdroid_t *pd = ((pcapdroid_t*)zdtun_userdata(zdt));
@@ -446,6 +508,7 @@ int run_vpn(pcapdroid_t *pd) {
         .on_socket_open = protectSocketCallback,
         .on_connection_open = handle_new_connection,
         .on_connection_close = connection_closed,
+        .fill_ppv2_meta = fill_ppv2_meta,
     };
 
     zdt = zdtun_init(&callbacks, pd);
@@ -460,7 +523,10 @@ int run_vpn(pcapdroid_t *pd) {
 
     pd->zdt = zdt;
 
-    if(pd->socks5.enabled) {
+    if(pd->ppv2.enabled) {
+        zdtun_set_ppv2_proxy(zdt, &pd->socks5.proxy_ip, pd->socks5.proxy_port, pd->socks5.proxy_ipver);
+        log_i("PPv2 mode: sending flows to the router");
+    } else if(pd->socks5.enabled) {
         zdtun_set_socks5_proxy(zdt, &pd->socks5.proxy_ip, pd->socks5.proxy_port, pd->socks5.proxy_ipver);
 
         if(pd->socks5.proxy_user[0] && pd->socks5.proxy_pass[0])
@@ -559,7 +625,10 @@ int run_vpn(pcapdroid_t *pd) {
                 if(data->sent_pkts == 0) {
                     if(pd_check_port_map(conn, data->uid))
                         data->port_mapping_applied = true;
-                    else if(should_proxify(pd, tuple, data)) {
+                    else if(should_ppv2(pd, tuple)) {
+                        zdtun_conn_ppv2(conn);
+                        data->proxied = true;
+                    } else if(should_proxify(pd, tuple, data)) {
                         zdtun_conn_proxy(conn);
                         data->proxied = true;
                     }
@@ -571,6 +640,15 @@ int run_vpn(pcapdroid_t *pd) {
                     // Newly created connections
                     if (!data->port_mapping_applied)
                         data->blacklisted_internal |= !check_dns_req_allowed(pd, conn, &pctx);
+
+                    // QUIC bypasses the TCP interception, drop it so apps fall back to TLS
+                    if(pd->ppv2.enabled && (tuple->ipproto == IPPROTO_UDP) && (ntohs(tuple->dst_port) == 443)) {
+                        data->blacklisted_internal = true;
+                        log_d("PPv2: dropping QUIC to port 443");
+                        if(data->l7proto == NDPI_PROTOCOL_DNS)
+                            spoof_dns_reply(pd, conn, &pctx);
+                    }
+
                     data->to_block |= data->blacklisted_internal;
 
                     if(data->to_block) {

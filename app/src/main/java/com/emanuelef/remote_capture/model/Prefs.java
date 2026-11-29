@@ -92,6 +92,8 @@ public class Prefs {
     public static final String PREF_MAX_PKTS_PER_FLOW = "max_pkts_per_flow";
     public static final String PREF_MAX_DUMP_SIZE = "max_dump_size";
     public static final String PREF_SOCKS5_ENABLED_KEY = "socks5_enabled";
+    // Send flows to the SOCKS5 address using the PROXY protocol v2 preamble
+    public static final String PREF_PPV2_ENABLED_KEY = "ppv2_enabled";
     public static final String PREF_SOCKS5_AUTH_ENABLED_KEY = "socks5_auth_enabled";
     public static final String PREF_SOCKS5_USERNAME_KEY = "socks5_username";
     public static final String PREF_SOCKS5_PASSWORD_KEY = "socks5_password";
@@ -234,6 +236,7 @@ public class Prefs {
     public static int getHttpServerPort(SharedPreferences p) { return(Integer.parseInt(p.getString(Prefs.PREF_HTTP_SERVER_PORT, "8080"))); }
     public static boolean getTlsDecryptionEnabled(SharedPreferences p) { return(p.getBoolean(PREF_TLS_DECRYPTION_KEY, false)); }
     public static boolean getSocks5Enabled(SharedPreferences p)     { return(p.getBoolean(PREF_SOCKS5_ENABLED_KEY, false)); }
+    public static boolean getPpv2Enabled(SharedPreferences p)       { return(p.getBoolean(PREF_PPV2_ENABLED_KEY, false)); }
     public static String getSocks5ProxyHost(SharedPreferences p)    { return(p.getString(PREF_SOCKS5_PROXY_IP_KEY, "0.0.0.0")); }
     public static int getSocks5ProxyPort(SharedPreferences p)       { return(Integer.parseInt(p.getString(Prefs.PREF_SOCKS5_PROXY_PORT_KEY, "8080"))); }
     public static boolean isSocks5AuthEnabled(SharedPreferences p)  { return(p.getBoolean(PREF_SOCKS5_AUTH_ENABLED_KEY, false)); }

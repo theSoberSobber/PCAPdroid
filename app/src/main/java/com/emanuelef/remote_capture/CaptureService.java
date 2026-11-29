@@ -417,7 +417,7 @@ public class CaptureService extends VpnService implements Runnable {
             mCollectorAddress = mSettings.collector_address;
 
         mSocks5Address = "";
-        mSocks5Enabled = mSettings.socks5_enabled || mSettings.tls_decryption;
+        mSocks5Enabled = mSettings.socks5_enabled || mSettings.ppv2_enabled || mSettings.tls_decryption;
         if(mSocks5Enabled) {
             if(mSettings.tls_decryption) {
                 // Built-in decryption
@@ -1524,6 +1524,7 @@ public class CaptureService extends VpnService implements Runnable {
     public String getIpv6DnsServer() { return(Prefs.getDnsServerV6(mPrefs)); }
 
     public int getSocks5Enabled() { return mSocks5Enabled ? 1 : 0; }
+    public int getPpv2Enabled() { return mSettings.ppv2_enabled ? 1 : 0; }
 
     public String getSocks5ProxyAddress() {  return(mSocks5Address); }
 
