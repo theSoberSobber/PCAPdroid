@@ -1,4 +1,22 @@
-# PCAPdroid
+# PCAPdroid — PPv2 sender fork
+
+> **This is a research fork.** It is stock PCAPdroid plus one added mode:
+> when SOCKS5 proxying is enabled together with the new **Send PROXY protocol
+> v2 header** setting, every proxied TCP connection starts with a PROXY
+> protocol v2 header (and every UDP datagram, including DNS, carries one). The
+> TLV block tags the flow with the sending app's **UID** (`0xE0`, 4 bytes big
+> endian) and **label** (`0xE1`, UTF-8), so a collector sees which app opened
+> which flow.
+>
+> It exists to feed `ppv2-router`: a proxy that reads those headers, resolves
+> DNS names per app, and learns per-app "do not decrypt" lists from TLS
+> rejections. QUIC (UDP/443) is dropped so browsers fall back to TCP/TLS and
+> can be attributed at all.
+>
+> The upstream project is https://github.com/emanuele-f/PCAPdroid; this fork
+> is not affiliated with it and builds as a separate debug package
+> (`com.emanuelef.remote_capture.debug`).
+
 
 PCAPdroid is a privacy-friendly open source app which can track, analyze and block the connections made by the other apps on the device. It can also export a PCAP dump of the traffic, inspect HTTP requests, decrypt TLS traffic and much more.
 
